@@ -301,19 +301,16 @@ export function HerdSyncProvider<T extends HerdDoc = HerdDoc>({
     await handleDisconnectWithReason("manual");
   }, [handleDisconnectWithReason]);
 
-  const resolveConflict = useCallback(
-    async (docId: string, resolver: OnConflictHandler<T>) => {
-      const targetDb = activeDbRef.current;
-      if (!targetDb) return;
+  const resolveConflict = useCallback(async (docId: string, resolver: OnConflictHandler<T>) => {
+    const targetDb = activeDbRef.current;
+    if (!targetDb) return;
 
-      const context = await getDocumentConflictContext<T>(targetDb, docId);
-      if (context) {
-        await applyConflictResolution(targetDb, context, resolver);
-      }
-      setConflicts((prev) => prev.filter((item) => item.docId !== docId));
-    },
-    []
-  );
+    const context = await getDocumentConflictContext<T>(targetDb, docId);
+    if (context) {
+      await applyConflictResolution(targetDb, context, resolver);
+    }
+    setConflicts((prev) => prev.filter((item) => item.docId !== docId));
+  }, []);
 
   const contextValue = useMemo(
     (): HerdSyncContextValue<T> => ({

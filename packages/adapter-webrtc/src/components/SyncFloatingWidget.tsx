@@ -70,9 +70,7 @@ export function SyncFloatingWidget({
       ? { backgroundColor: colors?.background ?? "#ffffff" }
       : {}),
     ...(colors?.text || !className ? { color: colors?.text ?? "#111827" } : {}),
-    ...(colors?.border || !className
-      ? { border: `1px solid ${colors?.border ?? "#d1d5db"}` }
-      : {})
+    ...(colors?.border || !className ? { border: `1px solid ${colors?.border ?? "#d1d5db"}` } : {})
   };
 
   return (

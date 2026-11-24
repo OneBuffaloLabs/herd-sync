@@ -15,12 +15,7 @@ export interface SyncPayload<T extends HerdDoc = HerdDoc> {
  * Step progression for the interactive QR signaling modal.
  */
 export type SyncStep =
-  | "SELECT"
-  | "HOST_SHOW_QR"
-  | "HOST_SCAN_QR"
-  | "JOIN_SCAN_QR"
-  | "JOIN_SHOW_QR"
-  | "CONNECTED";
+  "SELECT" | "HOST_SHOW_QR" | "HOST_SCAN_QR" | "JOIN_SCAN_QR" | "JOIN_SHOW_QR" | "CONNECTED";
 
 /**
  * Persisted metadata for a previously paired WebRTC peer.

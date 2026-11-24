@@ -45,20 +45,52 @@ export default nextConfig;
 
 ### `HerdSyncProvider`
 
-Initializes the browser database and orchestrates background replication tasks.
+Initializes the browser database, orchestrates background replication, handles conflicts, and manages the inactivity timer.
 
 ```tsx
 import { HerdSyncProvider } from "@onebuffalolabs/herd-sync";
 
 <HerdSyncProvider
-  live="{true}"
   name="my_local_db"
-  remoteUrl="[https://couchdb.example.com/my_remote_db](https://couchdb.example.com/my_remote_db)"
-  retry="{true}"
+  remoteUrl="https://couchdb.example.com/my_remote_db"
+  live
+  retry
+  idleTimeoutMs={20 * 60 * 1000}
+  onConflict={async ({ localDoc, remoteDoc }) => {
+    // Return the merged or chosen document; losing revisions are pruned automatically.
+    return localDoc;
+  }}
 >
   {children}
 </HerdSyncProvider>;
 ```
+
+- `createPeerAdapter(db)`: Optional factory to host a persistent peer adapter (such as `WebRTCAdapter`) in context across modal toggles and navigation.
+- `onConflict(conflict)`: Optional async resolver receiving `{ docId, localDoc, remoteDoc, conflictingRevs }`. If omitted, unresolved conflicts are exposed via `useHerdSync().conflicts`.
+- `idleTimeoutMs`: Inactivity timeout in milliseconds (defaults to 20 minutes). Pass `0` or `null` to disable auto-disconnect.
+
+### `useHerdSync()`
+
+Returns the active database, sync status, unresolved conflicts, and manual session controls:
+
+```tsx
+const {
+  db,
+  status,
+  peerAdapter,
+  peerStatus,
+  conflicts,
+  conflictCount,
+  resolveConflict,
+  syncNow,
+  disconnect
+} = useHerdSync();
+```
+
+- `syncNow()`: Resets the inactivity timer, triggers an immediate sync on active adapters, and scans for conflicts.
+- `disconnect()`: Stops active adapters and marks the session disconnected (`disconnectReason: "manual"`).
+- `conflicts` / `conflictCount`: Unresolved conflicts when no `onConflict` handler is registered.
+- `resolveConflict(docId, resolver)`: Resolves a specific document conflict and prunes losing revisions.
 
 ### `useHerdDoc(id, initialDoc?)`
 

@@ -1,9 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import PouchDB from "pouchdb-browser";
-import {
-  processDatabaseConflicts,
-  resolveDocConflicts
-} from "@/conflicts/resolver";
+import { processDatabaseConflicts, resolveDocConflicts } from "@/conflicts/resolver";
 import { createArrayMergeResolver, resolveLWW } from "@/conflicts/strategies";
 import type { ConflictContext, HerdDoc, PouchDBCtor } from "@/types";
 
@@ -202,8 +199,18 @@ describe("Conflict Resolution Engine", () => {
     const docId = "generic_hook_doc";
     await createConflictBranch(
       docId,
-      { _id: docId, title: "Local Choice", content: "local", updatedAt: "2026-10-16T12:00:00.000Z" },
-      { _id: docId, title: "Remote Choice", content: "remote", updatedAt: "2026-10-16T11:00:00.000Z" }
+      {
+        _id: docId,
+        title: "Local Choice",
+        content: "local",
+        updatedAt: "2026-10-16T12:00:00.000Z"
+      },
+      {
+        _id: docId,
+        title: "Remote Choice",
+        content: "remote",
+        updatedAt: "2026-10-16T11:00:00.000Z"
+      }
     );
 
     const onConflict = vi.fn(async (ctx: ConflictContext<TestNoteDoc>): Promise<TestNoteDoc> => {

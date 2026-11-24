@@ -50,7 +50,13 @@ export function parseQRChunk(raw: string): QRChunk | null {
   const total = Number.parseInt(match[2] ?? "", 10);
   const data = match[3] ?? "";
 
-  if (!Number.isFinite(index) || !Number.isFinite(total) || total < 2 || index < 1 || index > total) {
+  if (
+    !Number.isFinite(index) ||
+    !Number.isFinite(total) ||
+    total < 2 ||
+    index < 1 ||
+    index > total
+  ) {
     return null;
   }
 
@@ -121,8 +127,14 @@ export function lookupPinPayload(pin: string, timeoutMs = 600): Promise<string |
       resolve(null);
     }, timeoutMs);
 
-    channel.onmessage = (event: MessageEvent<{ type?: string; pin?: string; payload?: string }>) => {
-      if (event.data?.type === "PIN_RESPONSE" && event.data.pin === normalized && event.data.payload) {
+    channel.onmessage = (
+      event: MessageEvent<{ type?: string; pin?: string; payload?: string }>
+    ) => {
+      if (
+        event.data?.type === "PIN_RESPONSE" &&
+        event.data.pin === normalized &&
+        event.data.payload
+      ) {
         clearTimeout(timer);
         channel.close();
         resolve(event.data.payload);

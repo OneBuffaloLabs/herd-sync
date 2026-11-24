@@ -1,8 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  DEFAULT_IDLE_TIMEOUT_MS,
-  IdleSessionController
-} from "@/session/IdleSessionController";
+import { DEFAULT_IDLE_TIMEOUT_MS, IdleSessionController } from "@/session/IdleSessionController";
 
 describe("IdleSessionController", () => {
   beforeEach(() => {

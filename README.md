@@ -8,9 +8,9 @@ A modular, local-first synchronization toolkit designed for static Next.js appli
 
 | Package                                                       | Version | Description                                                                                                |
 | :------------------------------------------------------------ | :------ | :--------------------------------------------------------------------------------------------------------- |
-| [`@onebuffalolabs/herd-sync`](./packages/core)                | `0.1.0` | Core client-side database provider, reactive `useHerdDoc` hook, CouchDB sync adapter, and conflict engine. |
-| [`@onebuffalolabs/adapter-webrtc`](./packages/adapter-webrtc) | `0.1.0` | Zero-backend peer-to-peer sync adapter using WebRTC data channels and QR-code signaling.                   |
-| `playground`                                                  | `0.1.0` | Reference Next.js 15 playground verifying persistence, replication, and camera scanning.                   |
+| [`@onebuffalolabs/herd-sync`](./packages/core)                | `0.2.0` | Core client-side database provider, reactive `useHerdDoc` hook, CouchDB sync adapter, and conflict engine. |
+| [`@onebuffalolabs/adapter-webrtc`](./packages/adapter-webrtc) | `0.3.0` | Zero-backend peer-to-peer sync adapter using WebRTC data channels and QR-code signaling.                   |
+| `playground`                                                  | `0.1.1` | Reference Next.js 15 playground verifying persistence, replication, and camera scanning.                   |
 
 ---
 

@@ -242,7 +242,14 @@ export function SyncModal({
   return (
     <div id="herd-sync-overlay" className={classNames?.overlay} style={overlayStyle}>
       <div id="herd-sync-dialog" className={classNames?.dialog} style={dialogStyle}>
-        <div style={{ display: "flex", justifyContent: "flex-end", gap: "0.5rem", marginBottom: "0.5rem" }}>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "flex-end",
+            gap: "0.5rem",
+            marginBottom: "0.5rem"
+          }}
+        >
           <button
             id="herd-sync-minimize-btn"
             type="button"
@@ -301,7 +308,10 @@ export function SyncModal({
                   textAlign: "left"
                 }}
               >
-                <p className={classNames?.text} style={{ margin: "0 0 0.5rem", fontSize: "0.85rem" }}>
+                <p
+                  className={classNames?.text}
+                  style={{ margin: "0 0 0.5rem", fontSize: "0.85rem" }}
+                >
                   Previously paired as <strong>{savedPeer.role}</strong> (last active{" "}
                   {new Date(savedPeer.lastConnectedAt).toLocaleString()}).
                 </p>

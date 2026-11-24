@@ -15,37 +15,39 @@ pnpm add @onebuffalolabs/adapter-webrtc @onebuffalolabs/herd-sync
 
 ## Usage
 
+Lift `WebRTCAdapter` into `HerdSyncProvider` so the peer connection stays alive when `SyncModal` is minimized or closed:
+
 ```tsx
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { useHerdSync } from "@onebuffalolabs/herd-sync";
-import { WebRTCAdapter, SyncModal } from "@onebuffalolabs/adapter-webrtc";
+import { useState } from "react";
+import { HerdSyncProvider, useHerdSync } from "@onebuffalolabs/herd-sync";
+import { SyncFloatingWidget, SyncModal, WebRTCAdapter } from "@onebuffalolabs/adapter-webrtc";
 
-export function P2PSyncButton() {
-  const { db } = useHerdSync();
+function P2PSyncControls() {
+  const { peerAdapter, peerStatus } = useHerdSync();
   const [open, setOpen] = useState(false);
-  const adapterRef = useRef<WebRTCAdapter null |>(null);
-
-  useEffect(() => {
-    if (!db) return;
-    const adapter = new WebRTCAdapter(db);
-    adapterRef.current = adapter;
-    return () => {
-      void adapter.stop();
-    };
-  }, [db]);
+  const adapter = peerAdapter instanceof WebRTCAdapter ? peerAdapter : null;
 
   return (
     <>
       <button type="button" onClick={() => setOpen(true)}>
         Sync Nearby Devices
       </button>
-      {open && adapterRef.current && (
-        <SyncModal adapter="{adapterRef.current}" onClose="{()"> setOpen(false)}
-        />
+      {open && adapter && <SyncModal adapter={adapter} onClose={() => setOpen(false)} />}
+      {!open && adapter && peerStatus.state !== "idle" && (
+        <SyncFloatingWidget status={peerStatus} onExpand={() => setOpen(true)} />
       )}
     </>
+  );
+}
+
+export function App({ children }: { children: React.ReactNode }) {
+  return (
+    <HerdSyncProvider name="my_db" createPeerAdapter={(db) => new WebRTCAdapter(db)}>
+      <P2PSyncControls />
+      {children}
+    </HerdSyncProvider>
   );
 }
 ```
@@ -54,10 +56,12 @@ export function P2PSyncButton() {
 
 ## Pairing Options
 
-`SyncModal` prunes non-data-channel SDP lines and redundant ICE candidates before encoding so QR codes stay sparse and scan quickly. When a camera isn&apos;t handy, users can also pair using:
+`SyncModal` prunes non-data-channel SDP lines and redundant ICE candidates, then splits larger payloads into an **Animated QR Stream** (`HS1:<index>/<total>:<data>`) so mobile cameras can scan low-density frames reliably. Users can also pair using:
 
+- **6-Digit PIN**: Quick same-device / multi-tab pairing over `BroadcastChannel`.
 - **Copyable Snippet**: Copy and paste the compressed pairing text directly.
 - **Shareable `#pair=` Link**: Copy the `#pair=...` URL or send it with the **Email** (`mailto:`), **Text** (`sms:`), or native **Share** button.
+- **Reconnect Previous Peer**: Saved peer metadata in `localStorage` lets previously paired peers attempt `adapter.reconnect()` without a full rescan.
 
 If your app checks `window.location.hash.includes("pair=")` on load and opens `SyncModal`, `SyncModal` will automatically read the `#pair=` payload and start joining. You can also pass `initialPairingPayload` directly as a prop.
 

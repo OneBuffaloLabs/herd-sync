@@ -10,11 +10,7 @@ import type {
 } from "@onebuffalolabs/herd-sync";
 
 // --- Types ---
-import type {
-  PairedPeerRecord,
-  SyncPayload,
-  WebRTCAdapterOptions
-} from "@/types";
+import type { PairedPeerRecord, SyncPayload, WebRTCAdapterOptions } from "@/types";
 
 const UNUSED_SDP_PREFIXES = [
   "a=rtpmap:",
