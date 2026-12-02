@@ -10,7 +10,7 @@ A modular, local-first synchronization toolkit designed for static Next.js appli
 | :-------------------------------------------------------------------- | :------ | :--------------------------------------------------------------------------------------------------------- |
 | [`@onebuffalolabs/herd-sync`](./packages/core)                        | `0.2.1` | Core client-side database provider, reactive `useHerdDoc` hook, CouchDB sync adapter, and conflict engine. |
 | [`@onebuffalolabs/adapter-cloudflare`](./packages/adapter-cloudflare) | `0.1.0` | Zero-knowledge 15-minute encrypted drop-box adapter with static QR codes, short codes, and PouchDB merge.  |
-| [`@onebuffalolabs/adapter-webrtc`](./packages/adapter-webrtc)         | `0.3.0` | Zero-backend peer-to-peer sync adapter using WebRTC data channels and QR-code signaling.                   |
+| [`@onebuffalolabs/adapter-webrtc`](./packages/adapter-webrtc)         | `0.3.0` | **Deprecated** (superseded by `@onebuffalolabs/adapter-cloudflare`). Legacy WebRTC P2P sync adapter.       |
 | [`@onebuffalolabs/sync-worker`](./packages/sync-worker)               | `0.1.0` | Shared Cloudflare Worker storing encrypted drops in KV with a strict 15-minute (`900s`) TTL.               |
 | `playground`                                                          | `0.1.1` | Reference Next.js 15 playground verifying persistence, replication, and camera scanning.                   |
 
@@ -119,10 +119,10 @@ Run from the root directory to advance workspace versions:
 
 ```bash
 # Patch release (e.g., 0.1.0 -> 0.1.1)
-pnpm --filter @onebuffalolabs/herd-sync --filter @onebuffalolabs/adapter-cloudflare --filter @onebuffalolabs/adapter-webrtc exec npm version patch
+pnpm --filter @onebuffalolabs/herd-sync --filter @onebuffalolabs/adapter-cloudflare exec npm version patch
 
 # Minor release (e.g., 0.1.0 -> 0.2.0)
-pnpm --filter @onebuffalolabs/herd-sync --filter @onebuffalolabs/adapter-cloudflare --filter @onebuffalolabs/adapter-webrtc exec npm version minor
+pnpm --filter @onebuffalolabs/herd-sync --filter @onebuffalolabs/adapter-cloudflare exec npm version minor
 
 ```
 

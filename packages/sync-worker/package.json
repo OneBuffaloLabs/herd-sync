@@ -8,8 +8,8 @@
   "types": "./dist/index.d.ts",
   "scripts": {
     "build": "tsup",
-    "dev": "wrangler dev",
-    "deploy": "wrangler deploy",
+    "dev": "if [ -f wrangler.local.toml ]; then npx wrangler dev -c wrangler.local.toml; else npx wrangler dev; fi",
+    "deploy": "if [ -f wrangler.local.toml ]; then npx wrangler deploy -c wrangler.local.toml; else npx wrangler deploy; fi",
     "lint": "eslint . --max-warnings 0",
     "test": "vitest run",
     "clean": "rm -rf dist"

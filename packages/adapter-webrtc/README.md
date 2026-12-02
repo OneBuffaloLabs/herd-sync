@@ -1,5 +1,7 @@
 # @onebuffalolabs/adapter-webrtc
 
+> **Deprecated:** This package is superseded by [`@onebuffalolabs/adapter-cloudflare`](../adapter-cloudflare/README.md) and is no longer actively maintained.
+
 Zero-backend peer-to-peer replication adapter for HerdSync using WebRTC data channels and QR-code signaling.
 
 ---
