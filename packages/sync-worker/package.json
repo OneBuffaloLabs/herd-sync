@@ -1,0 +1,26 @@
+{
+  "name": "@onebuffalolabs/sync-worker",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Zero-knowledge 15-minute encrypted drop-box Cloudflare Worker for HerdSync",
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsup",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "lint": "eslint . --max-warnings 0",
+    "test": "vitest run",
+    "clean": "rm -rf dist"
+  },
+  "devDependencies": {
+    "@onebuffalolabs/eslint-config": "workspace:*",
+    "@onebuffalolabs/tsconfig": "workspace:*",
+    "@types/node": "^22.0.0",
+    "eslint": "^9.21.0",
+    "tsup": "^8.4.0",
+    "typescript": "^5.8.0",
+    "vitest": "^5.0.5"
+  }
+}

@@ -1,0 +1,15 @@
+name = "herd-dropbox"
+main = "src/index.ts"
+compatibility_date = "2026-01-01"
+
+# Create the KV namespace with:
+#   npx wrangler kv namespace create DROPS_KV
+# Then replace the id below with your namespace ID.
+[[kv_namespaces]]
+binding = "DROPS_KV"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+[vars]
+# Optional comma-separated extra allowed CORS origins in addition to
+# localhost and *.onebuffalolabs.com.
+ALLOWED_ORIGINS = ""
