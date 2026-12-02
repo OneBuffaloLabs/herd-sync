@@ -1,16 +1,18 @@
 # HerdSync
 
-A modular, local-first synchronization toolkit designed for static Next.js applications (`output: 'export'`). Persist application state locally in IndexedDB and synchronize seamlessly across remote CouchDB servers or directly between browsers via WebRTC.
+A modular, local-first synchronization toolkit designed for static Next.js applications (`output: 'export'`). Persist application state locally in IndexedDB and synchronize across remote CouchDB servers, directly between browsers via WebRTC, or asynchronously using a zero-knowledge 15-minute Cloudflare drop-box.
 
 ---
 
 ## Workspace Packages
 
-| Package                                                       | Version | Description                                                                                                |
-| :------------------------------------------------------------ | :------ | :--------------------------------------------------------------------------------------------------------- |
-| [`@onebuffalolabs/herd-sync`](./packages/core)                | `0.2.0` | Core client-side database provider, reactive `useHerdDoc` hook, CouchDB sync adapter, and conflict engine. |
-| [`@onebuffalolabs/adapter-webrtc`](./packages/adapter-webrtc) | `0.3.0` | Zero-backend peer-to-peer sync adapter using WebRTC data channels and QR-code signaling.                   |
-| `playground`                                                  | `0.1.1` | Reference Next.js 15 playground verifying persistence, replication, and camera scanning.                   |
+| Package                                                               | Version | Description                                                                                                |
+| :-------------------------------------------------------------------- | :------ | :--------------------------------------------------------------------------------------------------------- |
+| [`@onebuffalolabs/herd-sync`](./packages/core)                        | `0.2.0` | Core client-side database provider, reactive `useHerdDoc` hook, CouchDB sync adapter, and conflict engine. |
+| [`@onebuffalolabs/adapter-cloudflare`](./packages/adapter-cloudflare) | `0.1.0` | Zero-knowledge 15-minute encrypted drop-box adapter with static QR codes, short codes, and PouchDB merge.  |
+| [`@onebuffalolabs/adapter-webrtc`](./packages/adapter-webrtc)         | `0.3.0` | Zero-backend peer-to-peer sync adapter using WebRTC data channels and QR-code signaling.                   |
+| [`@onebuffalolabs/sync-worker`](./packages/sync-worker)               | `0.1.0` | Shared Cloudflare Worker storing encrypted drops in KV with a strict 15-minute (`900s`) TTL.               |
+| `playground`                                                          | `0.1.1` | Reference Next.js 15 playground verifying persistence, replication, and camera scanning.                   |
 
 ---
 
@@ -49,10 +51,31 @@ export default function App() {
 }
 ```
 
-Detailed hook documentation, configuration flags, and WebRTC integration guides can be found in each package directory:
+### Cloudflare Drop-Box Sync
 
-- [Core Sync Engine Documentation](https://www.google.com/search?q=./packages/core/README.md)
-- [WebRTC P2P Adapter Documentation](https://www.google.com/search?q=./packages/adapter-webrtc/README.md)
+For simple cross-device sync without live peer connections, install `@onebuffalolabs/adapter-cloudflare` and pair it with `CloudflareSyncModal`:
+
+```tsx
+"use client";
+
+import { CloudflareAdapter, CloudflareSyncModal } from "@onebuffalolabs/adapter-cloudflare";
+import { useHerdSync } from "@onebuffalolabs/herd-sync";
+
+// Pass createPeerAdapter={(db) => new CloudflareAdapter(db, { workerUrl, appId })} to HerdSyncProvider
+function SyncDialog({ onClose }: { onClose: () => void }) {
+  const { peerAdapter } = useHerdSync();
+  if (!(peerAdapter instanceof CloudflareAdapter)) return null;
+
+  return <CloudflareSyncModal adapter={peerAdapter} onClose={onClose} />;
+}
+```
+
+Everything is encrypted client-side with PBKDF2 and AES-GCM-256. The secret stays in the `#sync=` URL hash or short pairing code and is never sent to the worker. Received drops replicate through an ephemeral in-memory PouchDB so revision history and `onConflict` hooks work normally.
+
+Detailed hook documentation and adapter guides can be found in each package directory:
+
+- [Core Sync Engine Documentation](./packages/core/README.md)
+- [WebRTC P2P Adapter Documentation](./packages/adapter-webrtc/README.md)
 
 ---
 
@@ -96,10 +119,10 @@ Run from the root directory to advance workspace versions:
 
 ```bash
 # Patch release (e.g., 0.1.0 -> 0.1.1)
-pnpm --filter @onebuffalolabs/herd-sync --filter @onebuffalolabs/adapter-webrtc exec npm version patch
+pnpm --filter @onebuffalolabs/herd-sync --filter @onebuffalolabs/adapter-cloudflare --filter @onebuffalolabs/adapter-webrtc exec npm version patch
 
 # Minor release (e.g., 0.1.0 -> 0.2.0)
-pnpm --filter @onebuffalolabs/herd-sync --filter @onebuffalolabs/adapter-webrtc exec npm version minor
+pnpm --filter @onebuffalolabs/herd-sync --filter @onebuffalolabs/adapter-cloudflare --filter @onebuffalolabs/adapter-webrtc exec npm version minor
 
 ```
 
@@ -114,6 +137,16 @@ npm login
 # Run full verification pipeline and publish
 pnpm release
 
+```
+
+### 3. Deploying the Drop-Box Worker
+
+Create a Cloudflare KV namespace, set its ID in `packages/sync-worker/wrangler.toml`, and deploy:
+
+```bash
+cd packages/sync-worker
+npx wrangler kv namespace create DROPS_KV
+npx wrangler deploy
 ```
 
 ---
