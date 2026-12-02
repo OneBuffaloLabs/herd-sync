@@ -1,6 +1,6 @@
 {
   "name": "@onebuffalolabs/adapter-cloudflare",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Zero-knowledge 15-minute encrypted drop-box sync adapter for HerdSync",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",

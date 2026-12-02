@@ -377,14 +377,35 @@ export function CloudflareSyncModal({
             </button>
 
             {receiveResult && (
-              <div
-                className={
-                  classNames?.successHeading ??
-                  "rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800"
-                }
-                style={colors?.success ? { color: colors.success } : undefined}
-              >
-                Merged {receiveResult.docsWritten} updated docs ({receiveResult.docsRead} read).
+              <div className="flex flex-col gap-3">
+                <div
+                  className={
+                    classNames?.successHeading ??
+                    "rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800"
+                  }
+                  style={colors?.success ? { color: colors.success } : undefined}
+                >
+                  Merged {receiveResult.docsWritten} updated docs ({receiveResult.docsRead} read).
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setReceiveResult(null);
+                    setActiveTab("send");
+                    void handleCreateDrop();
+                  }}
+                  className={
+                    classNames?.secondaryButton ??
+                    "rounded-lg border border-neutral-300 px-4 py-2 text-sm font-medium"
+                  }
+                  style={
+                    colors?.secondary
+                      ? { backgroundColor: colors.secondary, color: colors.secondaryText }
+                      : undefined
+                  }
+                >
+                  Send merged snapshot back
+                </button>
               </div>
             )}
           </form>
